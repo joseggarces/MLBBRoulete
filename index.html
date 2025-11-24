@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ruleta de Héroes - Mobile Legends</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #000;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    h1 {
+      color: #00d4ff;
+      margin-bottom: 25px;
+      font-size: 28px;
+      text-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
+    }
+
+    .controls {
+      margin: 20px 0;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 10;
+      position: relative;
+    }
+
+    select, button {
+      padding: 10px 16px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      background: #1e2a38;
+      color: white;
+      z-index: 10;
+    }
+
+    select {
+      min-width: 180px;
+    }
+
+    button {
+      background: #ff4d4d;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover:not(:disabled) {
+      background: #ff1a1a;
+    }
+
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+
+    #carrusel-container {
+      height: 200px;
+      width: 90%;
+      max-width: 500px;
+      margin: 30px auto;
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background: rgba(10, 20, 30, 0.7);
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+
+    #resultado {
+      font-size: 36px;
+      font-weight: bold;
+      color: #ffcc00;
+      margin-top: 30px;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.6s ease;
+      text-shadow: 0 0 15px rgba(255, 204, 0, 0.8);
+      z-index: 20;
+      position: relative;
+    }
+
+    .mensaje {
+      margin-top: 20px;
+      font-size: 18px;
+      min-height: 28px;
+      z-index: 10;
+      position: relative;
+    }
+
+    .firework {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎡 Ruleta de Héroes - Mobile Legends</h1>
+
+  <div class="controls">
+    <select id="rolSelector">
+      <option value="todos">Todos los roles</option>
+      <option value="Asesino">Asesino</option>
+      <option value="Tanque">Tanque</option>
+      <option value="Combatiente">Combatiente</option>
+      <option value="Mago">Mago</option>
+      <option value="Tirador">Tirador</option>
+      <option value="Apoyo">Apoyo</option>
+    </select>
+    <button id="girarBtn">Girar Ruleta</button>
+  </div>
+
+  <div id="carrusel-container">
+    <div id="carrusel"></div>
+  </div>
+
+  <div class="mensaje" id="mensaje">Selecciona un rol y gira la ruleta</div>
+  <div id="resultado"></div>
+
+  <script>
+    const heroesData = {
+      "mobile_legends_heroes": [
+        {"nombre": "Aamon", "rol_principal": "Asesino", "rol_secundario": null},
+        {"nombre": "Akai", "rol_principal": "Tanque", "rol_secundario": null},
+        {"nombre": "Aldous", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Alice", "rol_principal": "Mago", "rol_secundario": "Tanque"},
+        {"nombre": "Alpha", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Alucard", "rol_principal": "Combatiente", "rol_secundario": "Asesino"},
+        {"nombre": "Angela", "rol_principal": "Apoyo", "rol_secundario": null},
+        {"nombre": "Arlott", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Argus", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Atlas", "rol_principal": "Tanque", "rol_secundario": null},
+        {"nombre": "Aulus", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Aurora", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Balmond", "rol_principal": "Combatiente", "rol_secundario": "Tanque"},
+        {"nombre": "Barats", "rol_principal": "Tanque", "rol_secundario": "Combatiente"},
+        {"nombre": "Beatrix", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Belerick", "rol_principal": "Tanque", "rol_secundario": null},
+        {"nombre": "Benedetta", "rol_principal": "Asesino", "rol_secundario": null},
+        {"nombre": "Brody", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Bruno", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Carmilla", "rol_principal": "Apoyo", "rol_secundario": null},
+        {"nombre": "Cecilion", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Chou", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Cici", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Claude", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Clint", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Cyclops", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Diggie", "rol_principal": "Apoyo", "rol_secundario": null},
+        {"nombre": "Dyrroth", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Edith", "rol_principal": "Tanque", "rol_secundario": "Tirador"},
+        {"nombre": "Esmeralda", "rol_principal": "Mago", "rol_secundario": "Tanque"},
+        {"nombre": "Estes", "rol_principal": "Apoyo", "rol_secundario": null},
+        {"nombre": "Eudora", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Fanny", "rol_principal": "Asesino", "rol_secundario": null},
+        {"nombre": "Faramis", "rol_principal": "Mago", "rol_secundario": "Apoyo"},
+        {"nombre": "Floryn", "rol_principal": "Apoyo", "rol_secundario": null},
+        {"nombre": "Franco", "rol_principal": "Tanque", "rol_secundario": null},
+        {"nombre": "Fredrinn", "rol_principal": "Combatiente", "rol_secundario": "Tanque"},
+        {"nombre": "Freya", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Gatotkaca", "rol_principal": "Tanque", "rol_secundario": "Combatiente"},
+        {"nombre": "Gloo", "rol_principal": "Tanque", "rol_secundario": null},
+        {"nombre": "Gord", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Granger", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Grock", "rol_principal": "Tanque", "rol_secundario": null},
+        {"nombre": "Hanzo", "rol_principal": "Asesino", "rol_secundario": null},
+        {"nombre": "Harley", "rol_principal": "Mago", "rol_secundario": "Asesino"},
+        {"nombre": "Hayabusa", "rol_principal": "Asesino", "rol_secundario": null},
+        {"nombre": "Helcurt", "rol_principal": "Asesino", "rol_secundario": null},
+        {"nombre": "Hylos", "rol_principal": "Tanque", "rol_secundario": null},
+        {"nombre": "Ixia", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Joy", "rol_principal": "Asesino", "rol_secundario": "Mago"},
+        {"nombre": "Julian", "rol_principal": "Combatiente", "rol_secundario": "Mago"},
+        {"nombre": "Kagura", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Karina", "rol_principal": "Asesino", "rol_secundario": "Mago"},
+        {"nombre": "Khufra", "rol_principal": "Tanque", "rol_secundario": null},
+        {"nombre": "Kimmy", "rol_principal": "Tirador", "rol_secundario": "Mago"},
+        {"nombre": "Layla", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Leomord", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Lesley", "rol_principal": "Tirador", "rol_secundario": "Asesino"},
+        {"nombre": "Ling", "rol_principal": "Asesino", "rol_secundario": null},
+        {"nombre": "Lolita", "rol_principal": "Tanque", "rol_secundario": "Apoyo"},
+        {"nombre": "Luo Yi", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Lunox", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Martis", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Masha", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Mathilda", "rol_principal": "Apoyo", "rol_secundario": "Asesino"},
+        {"nombre": "Melissa", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Minsitthar", "rol_principal": "Combatiente", "rol_secundario": "Apoyo"},
+        {"nombre": "Minotaur", "rol_principal": "Tanque", "rol_secundario": "Apoyo"},
+        {"nombre": "Miya", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Moskov", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Nana", "rol_principal": "Mago", "rol_secundario": "Apoyo"},
+        {"nombre": "Natan", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Natalia", "rol_principal": "Asesino", "rol_secundario": null},
+        {"nombre": "Nolan", "rol_principal": "Asesino", "rol_secundario": null},
+        {"nombre": "Novaria", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Odette", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Paquito", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Phoveus", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Popol and Kupa", "rol_principal": "Tirador", "rol_secundario": "Apoyo"},
+        {"nombre": "Rafaela", "rol_principal": "Apoyo", "rol_secundario": null},
+        {"nombre": "Roger", "rol_principal": "Tirador", "rol_secundario": "Combatiente"},
+        {"nombre": "Saber", "rol_principal": "Asesino", "rol_secundario": null},
+        {"nombre": "Silvanna", "rol_principal": "Combatiente", "rol_secundario": "Mago"},
+        {"nombre": "Sun", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Terizla", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Tigreal", "rol_principal": "Tanque", "rol_secundario": null},
+        {"nombre": "Uranus", "rol_principal": "Tanque", "rol_secundario": null},
+        {"nombre": "Valentina", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Valir", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Vexana", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Wanwan", "rol_principal": "Tirador", "rol_secundario": null},
+        {"nombre": "Xavier", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "X.Borg", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Yin", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Yi Sun-Shin", "rol_principal": "Tirador", "rol_secundario": "Asesino"},
+        {"nombre": "Yu Zhong", "rol_principal": "Combatiente", "rol_secundario": null},
+        {"nombre": "Yve", "rol_principal": "Mago", "rol_secundario": null},
+        {"nombre": "Zilong", "rol_principal": "Combatiente", "rol_secundario": "Asesino"},
+        {"nombre": "Zhask", "rol_principal": "Mago", "rol_secundario": "Tirador"}
+      ]
+    };
+
+    const heroes = heroesData.mobile_legends_heroes;
+    const rolSelector = document.getElementById('rolSelector');
+    const girarBtn = document.getElementById('girarBtn');
+    const carruselContainer = document.getElementById('carrusel-container');
+    const carrusel = document.getElementById('carrusel');
+    const mensajeDiv = document.getElementById('mensaje');
+    const resultadoDiv = document.getElementById('resultado');
+
+    let animacionActiva = false;
+
+    function limpiarFuegos() {
+      document.querySelectorAll('.firework').forEach(el => el.remove());
+    }
+
+    function crearFuegosArtificales() {
+      limpiarFuegos();
+      const duracion = 1800;
+      const particulas = 120;
+
+      for (let i = 0; i < particulas; i++) {
+        const firework = document.createElement('div');
+        firework.className = 'firework';
+        document.body.appendChild(firework);
+
+        const angulo = Math.random() * Math.PI * 2;
+        const velocidad = 2 + Math.random() * 4;
+        const vx = Math.cos(angulo) * velocidad;
+        const vy = Math.sin(angulo) * velocidad;
+        const color = `hsl(${Math.random() * 360}, 100%, 65%)`;
+
+        let x = window.innerWidth / 2;
+        let y = window.innerHeight / 2 - 50;
+
+        firework.style.left = `${x}px`;
+        firework.style.top = `${y}px`;
+        firework.style.backgroundColor = color;
+        firework.style.boxShadow = `0 0 10px ${color}`;
+
+        const startTime = Date.now();
+        const anim = () => {
+          const elapsed = Date.now() - startTime;
+          const progress = elapsed / duracion;
+
+          if (progress < 1) {
+            x += vx;
+            y += vy + 0.08 * elapsed / 16;
+            firework.style.left = `${x}px`;
+            firework.style.top = `${y}px`;
+            firework.style.opacity = 1 - progress;
+            requestAnimationFrame(anim);
+          } else {
+            firework.remove();
+          }
+        };
+        requestAnimationFrame(anim);
+      }
+    }
+
+    girarBtn.addEventListener('click', () => {
+      if (animacionActiva) return;
+      animacionActiva = true;
+      girarBtn.disabled = true;
+      mensajeDiv.textContent = '¡Girando durante 5 segundos...!';
+
+      // Limpiar resultado anterior
+      resultadoDiv.textContent = '';
+      resultadoDiv.style.opacity = '0';
+
+      // Mostrar carrusel
+      carruselContainer.style.display = 'block';
+      carruselContainer.style.opacity = '1';
+
+      // Obtener candidatos
+      const rolSeleccionado = rolSelector.value;
+      let candidatos = [];
+
+      if (rolSeleccionado === 'todos') {
+        candidatos = [...heroes];
+      } else {
+        candidatos = heroes.filter(heroe =>
+          heroe.rol_principal === rolSeleccionado ||
+          heroe.rol_secundario === rolSeleccionado
+        );
+      }
+
+      if (candidatos.length === 0) {
+        mensajeDiv.textContent = '⚠️ No hay héroes con ese rol.';
+        animacionActiva = false;
+        girarBtn.disabled = false;
+        return;
+      }
+
+      // Generar carrusel con muchos nombres para fluidez
+      carrusel.innerHTML = '';
+      const repeticiones = 30;
+      const lista = [];
+      for (let i = 0; i < repeticiones; i++) {
+        lista.push(...candidatos.map(h => h.nombre));
+      }
+
+      lista.forEach(nombre => {
+        const item = document.createElement('div');
+        item.style.height = '50px';
+        item.style.display = 'flex';
+        item.style.alignItems = 'center';
+        item.style.justifyContent = 'center';
+        item.style.fontSize = '20px';
+        item.style.color = '#bbb';
+        item.textContent = nombre;
+        carrusel.appendChild(item);
+      });
+
+      carrusel.style.height = `${lista.length * 50}px`;
+      carrusel.style.transition = 'none';
+
+      // --- Animación de 5 segundos ---
+      const itemHeight = 50;
+      let posicion = 0;
+      const velocidadBase = 14;
+      const tiempoInicio = Date.now();
+      const duracionTotal = 5000; // 5 segundos exactos
+
+      function animar() {
+        const ahora = Date.now();
+        const transcurrido = ahora - tiempoInicio;
+        const progreso = Math.min(transcurrido / duracionTotal, 1);
+
+        if (transcurrido < duracionTotal - 600) {
+          // Girar rápido
+          posicion += velocidadBase;
+        } else {
+          // Desacelerar suavemente
+          const tiempoFrenado = transcurrido - (duracionTotal - 600);
+          const factorFrenado = 1 - (tiempoFrenado / 600);
+          posicion += velocidadBase * factorFrenado;
+        }
+
+        carrusel.style.transform = `translateY(${-posicion % carrusel.offsetHeight}px)`;
+
+        if (progreso < 1) {
+          requestAnimationFrame(animar);
+        } else {
+          // Seleccionar héroe
+          const heroeSeleccionado = candidatos[Math.floor(Math.random() * candidatos.length)];
+
+          // Ocultar carrusel
+          carruselContainer.style.opacity = '0';
+          setTimeout(() => {
+            carruselContainer.style.display = 'none';
+          }, 500);
+
+          // Mostrar resultado
+          resultadoDiv.textContent = heroeSeleccionado.nombre;
+          setTimeout(() => {
+            resultadoDiv.style.opacity = '1';
+            resultadoDiv.style.transform = 'scale(1)';
+          }, 600);
+
+          // Fuegos artificiales
+          crearFuegosArtificales();
+
+          mensajeDiv.textContent = '🎉 ¡Héroe seleccionado!';
+          animacionActiva = false;
+          girarBtn.disabled = false;
+        }
+      }
+
+      requestAnimationFrame(animar);
+    });
+  </script>
+</body>
+</html>
